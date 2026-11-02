@@ -248,6 +248,29 @@ table.report tr.first td{border-top:1px solid var(--line2)}
 .rpcal button.du::after{content:'';position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gold)}
 .rpcal button.in{background:var(--goldbg);color:var(--txt)}
 .rpcal button.edge{background:var(--gold);color:#16120C}
+/* มือถือ: ตารางพนักงานซ่อนชื่อ-นามสกุล (ดูได้ในหน้าแก้ไข) + ลดช่องว่าง */
+@media (max-width:640px){ table.stafftbl th:nth-child(3),table.stafftbl td:nth-child(3){display:none} table.stafftbl th,table.stafftbl td{padding:10px 6px} }
+/* มือถือ: ตารางสรุปการเข้าเวร → การ์ดทีละรายการ (ไม่ล้นจอ) */
+@media (max-width:640px){
+  #rTable{overflow:visible}
+  table.report thead{display:none}
+  table.report,table.report tbody{display:block}
+  table.report tr{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"date date date date" "who who st st" "type for in out" "note note note note";gap:6px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  table.report tr.first td{border-top:0}
+  table.report td{display:block;border:0;padding:0;text-align:left !important;min-width:0}
+  table.report td:empty,table.report td.nofor{display:none}
+  table.report td.c-date{grid-area:date;padding-bottom:4px;font-size:15px}
+  table.report td.c-who{grid-area:who;font-size:15.5px;overflow-wrap:anywhere}
+  table.report td.c-st{grid-area:st;justify-self:end}
+  table.report td.c-type{grid-area:type}
+  table.report td.c-for{grid-area:for;font-size:13px;color:var(--txt2);overflow-wrap:anywhere}
+  table.report td.c-in{grid-area:in;font-size:13px}
+  table.report td.c-out{grid-area:out;font-size:13px}
+  table.report td.c-in::before{content:'เข้า ';color:var(--mut)}
+  table.report td.c-out::before{content:'ออก ';color:var(--mut)}
+  table.report td.c-note{grid-area:note;overflow-wrap:anywhere}
+  table.report tr.first:not(:first-child){border-top:1px solid var(--line2);margin-top:4px}
+}
 @media (max-width:640px){ .cell .hol{display:none} .rppop{right:auto;left:0;width:min(300px,calc(100vw - 32px))} }
 .su-alt{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:13.5px;flex-wrap:wrap}
 .su-list{margin-top:10px;max-height:min(46vh,380px);overflow-y:auto;display:flex;flex-direction:column;gap:6px}
@@ -286,7 +309,7 @@ table.report tr.first td{border-top:1px solid var(--line2)}
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxOacNTG4tGdFwtELxqvnEA-kjo1rDqyAWKIXm6z89foVDzj3k6Y1ugJE3Ut9rSFdY/exec";
-const PAGE_VERSION = '2026-11-02.2';
+const PAGE_VERSION = '2026-11-02.3';
 
 /* ---------- ตัวเรียกเซิร์ฟเวอร์ ---------- */
 function call(fn, ...args){
@@ -889,14 +912,14 @@ function viewReport(){
     const hs = holsOf(r.d.date).filter(h => h.type !== 'วันสำคัญ');
     const note = [r.p.swap && r.p.swap.reason ? 'เหตุผล: ' + r.p.swap.reason : '', r.p.swap ? 'บันทึกโดย ' + r.p.swap.by : '', r.p.scan ? r.p.scan.src.join(', ') : ''].filter(Boolean).join(' · ');
     body += `<tr class="${first ? 'first' : ''}" onclick="pickDay('${r.d.date}')">
-      <td>${first ? `<b style="font-weight:500">${fmtDate(r.d.date)}<\/b>${hs.length ? `<div class="small" style="color:#E08B7A">${esc(hs[0].name)}<\/div>` : ''}${r.d.note ? `<div class="muted small">${esc(r.d.note)}<\/div>` : ''}` : ''}<\/td>
-      <td style="text-align:left"><b style="font-weight:500">${r.who ? esc(r.who) : '<span class="muted">— ไม่มีคนแทน —<\/span>'}<\/b><\/td>
-      <td style="text-align:left">${r.type === 'มาแทน' ? `แทน <b style="font-weight:500">${esc(r.p.owner)}<\/b>` : (r.type === 'แจ้งไม่มา' ? esc(r.p.owner) + ' แจ้งไม่มา' : '<span class="muted">—<\/span>')}<\/td>
-      <td><span class="tag ${r.type === 'มาแทน' ? 'sub' : (r.type === 'เวรเพิ่ม' ? 'xtra' : (r.type === 'แจ้งไม่มา' ? 'warn' : ''))}">${r.type}<\/span><\/td>
-      <td class="mono">${r.p.scan && r.p.scan.in ? esc(r.p.scan.in) : '<span class="num0">—<\/span>'}<\/td>
-      <td class="mono">${r.p.scan && r.p.scan.out ? esc(r.p.scan.out) : '<span class="num0">—<\/span>'}<\/td>
-      <td><span class="st ${st[1]}">${st[0]}<\/span><\/td>
-      <td style="text-align:left" class="muted small">${esc(note)}<\/td><\/tr>`;
+      <td class="c-date">${first ? `<b style="font-weight:500">${fmtDate(r.d.date)}<\/b>${hs.length ? `<div class="small" style="color:#E08B7A">${esc(hs[0].name)}<\/div>` : ''}${r.d.note ? `<div class="muted small">${esc(r.d.note)}<\/div>` : ''}` : ''}<\/td>
+      <td class="c-who" style="text-align:left"><b style="font-weight:500">${r.who ? esc(r.who) : '<span class="muted">— ไม่มีคนแทน —<\/span>'}<\/b><\/td>
+      <td class="c-for${r.type === 'มาแทน' || r.type === 'แจ้งไม่มา' ? '' : ' nofor'}" style="text-align:left">${r.type === 'มาแทน' ? `แทน <b style="font-weight:500">${esc(r.p.owner)}<\/b>` : (r.type === 'แจ้งไม่มา' ? esc(r.p.owner) + ' แจ้งไม่มา' : '<span class="muted">—<\/span>')}<\/td>
+      <td class="c-type"><span class="tag ${r.type === 'มาแทน' ? 'sub' : (r.type === 'เวรเพิ่ม' ? 'xtra' : (r.type === 'แจ้งไม่มา' ? 'warn' : ''))}">${r.type}<\/span><\/td>
+      <td class="mono c-in">${r.p.scan && r.p.scan.in ? esc(r.p.scan.in) : '<span class="num0">—<\/span>'}<\/td>
+      <td class="mono c-out">${r.p.scan && r.p.scan.out ? esc(r.p.scan.out) : '<span class="num0">—<\/span>'}<\/td>
+      <td class="c-st"><span class="st ${st[1]}">${st[0]}<\/span><\/td>
+      <td style="text-align:left" class="muted small c-note">${esc(note)}<\/td><\/tr>`;
   });
   return `<div class="row" style="justify-content:space-between;margin-bottom:14px;align-items:flex-end">
       <div><div class="eyebrow">ตรวจสอบย้อนหลัง<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">สรุปการเข้าเวร<\/div><\/div>
@@ -1021,7 +1044,7 @@ function viewStaff(){
       <div class="seg">${filters.map(x => `<button class="${(S.sF || 'all') === x[0] ? 'on' : ''}" onclick="S.sF='${x[0]}';render()">${x[1]}<\/button>`).join('')}<\/div>
       <span class="muted small" id="staffCount">${shown} / ${total} คน<\/span>
     <\/div>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="stafftbl">
       <thead><tr>${th('nick', 'ชื่อเล่น', true)}${th('code', 'รหัส', true)}${th('name', 'ชื่อ-นามสกุล', true)}${th('username', 'Username', true)}${th('role', 'สิทธิ์')}${th('active', 'สถานะ')}<\/tr><\/thead>
       <tbody id="staffBody">${staffRows()}<\/tbody>
     <\/table><\/div>
