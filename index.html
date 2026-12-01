@@ -294,6 +294,26 @@ table.report tr.first td{border-top:1px solid var(--line2)}
   .ov{align-items:center}
   .sheet{border-radius:16px;max-height:86vh}
 }
+/* ===== อนิเมชัน (เพิ่มเฉพาะการเคลื่อนไหว — ไม่แตะสี/ขนาด/เลย์เอาต์) ===== */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes rv{from{opacity:0;transform:translateY(22px);filter:blur(10px)}to{transform:none;filter:none}}
+  .rv{animation:rv 1.15s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--rv-i,0)*90ms)}
+  @keyframes toastin{from{opacity:0;transform:translate(-50%,24px);filter:blur(8px)}to{opacity:1;transform:translate(-50%,0);filter:none}}
+  .toast,.stale{animation:toastin .75s cubic-bezier(.16,1,.3,1) both}
+  @keyframes bpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+  .bpop{animation:bpop .6s cubic-bezier(.34,1.56,.64,1)}
+  .btn,nav.tabs button,.seg button,.iconbtn,.acct,.menu button,.rpcal button{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,background-color .35s ease,border-color .35s ease,color .35s ease}
+  .btn:not(:disabled):active,nav.tabs button:active,.seg button:active,.iconbtn:active,.acct:active{transform:scale(.97)}
+  .sheet footer .btn{transition:none}
+  .sheet footer .btn:active{transform:none}
+  .cell,.p,.h[onclick]{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,border-color .35s ease}
+  @media (hover:hover) and (pointer:fine){
+    .btn:not(:disabled):hover,.iconbtn:hover,.seg button:hover,.acct:hover{box-shadow:0 4px 14px rgba(0,0,0,.28)}
+    .sheet footer .btn:hover{box-shadow:none}
+    .cell.duty:hover,.cell.cancel:hover,.people > .p:hover{transform:scale(1.03);box-shadow:0 10px 26px rgba(0,0,0,.42);position:relative;z-index:5}
+    .hist > .h[onclick]:hover{transform:scale(1.01);box-shadow:0 10px 26px rgba(0,0,0,.42);position:relative;z-index:5}
+  }
+}
 </style>
 </head>
 <body>
@@ -309,7 +329,7 @@ table.report tr.first td{border-top:1px solid var(--line2)}
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxOacNTG4tGdFwtELxqvnEA-kjo1rDqyAWKIXm6z89foVDzj3k6Y1ugJE3Ut9rSFdY/exec";
-const PAGE_VERSION = '2026-11-02.3';
+const PAGE_VERSION = '2026-12-01.1';
 
 /* ---------- ตัวเรียกเซิร์ฟเวอร์ ---------- */
 function call(fn, ...args){
@@ -424,7 +444,7 @@ const isMine = p => ME() && (p.owner === ME().nick || p.actual === ME().nick);
 
 /* ---------- เข้าสู่ระบบ ---------- */
 function showLogin(msg){
-  S.data = null; S.stale = false; drawStale();
+  S.data = null; S.stale = false; S.shown = false; ANIM = null; BADGES = {}; drawStale();
   $('top').style.display = 'none';
   closeMenu();
   document.querySelectorAll('.ov').forEach(o => o.remove());
@@ -546,6 +566,7 @@ function showData(){
     S.month = S.month || (S.sel || d.today).slice(0, 7);
   }
   $('top').style.display = '';
+  if (!S.shown){ S.shown = true; animate(); }
   if (!modalOpen()) render();
   drawStale();
 }
@@ -559,7 +580,12 @@ function load(quiet){
     if (seq !== DATA_SEQ) return;              // ระหว่างโหลดมีการบันทึก → ข้อมูลจากการบันทึกใหม่กว่า
     const same = before && JSON.stringify(d) === before;
     setData(d);
-    if (same) LAST_LOAD = Date.now(); else showData();
+    if (same) LAST_LOAD = Date.now();
+    else {
+      /* อนิเมชันเปิดหน้ายังเล่นอยู่ (แสดงจากข้อมูลในเครื่อง) → รอให้จบก่อนค่อยวาดข้อมูลล่าสุด ไม่ให้ภาพสะดุด */
+      const wait = Math.max(0, 2400 - (Date.now() - PLAYED_AT)), seq2 = DATA_SEQ;
+      if (wait) setTimeout(() => { if (seq2 === DATA_SEQ && S.data) showData(); }, wait); else showData();
+    }
     drawStale();
   }).catch(e => {
     if (!S.token) return;
@@ -612,7 +638,80 @@ function tabs(){
   if (isAdmin()) t.push(['staff','ti-users','พนักงาน']);
   return t;
 }
-function go(t){ S.tab = t; render(); window.scrollTo(0, 0); }
+
+/* ---------- อนิเมชัน ----------
+ * เล่นเฉพาะตอนข้อมูลมาครั้งแรก และตอนผู้ใช้เปลี่ยนแท็บ/เดือน/ช่วงเวลา/ตัวกรอง (ตั้งธงด้วย animate())
+ * บันทึกข้อมูล / อัปเดตเบื้องหลัง / วาดหน้าใหม่ตามรอบ = ไม่ตั้งธง จึงไม่เล่นซ้ำ
+ */
+const MOTION_OK = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let ANIM = null, PLAYED_AT = 0;
+function animate(scope){ if (MOTION_OK) ANIM = {at: Date.now(), scope: scope || 'all'}; }
+function renderA(){ animate(); render(); }
+function playAnim(){
+  const a = ANIM; ANIM = null;
+  if (!MOTION_OK || !a || Date.now() - a.at > 15000) return;
+  const root = a.scope === 'detail' ? $('detail') : $('app');
+  if (!root) return;
+  if (a.scope === 'all') PLAYED_AT = Date.now();
+  const els = [].slice.call(root.querySelectorAll('.banner, .card, .metric, .cal > .cell, .people > .p, .hist > .h, .tablewrap tbody tr')).slice(0, 48);
+  els.forEach((el, i) => { el.style.setProperty('--rv-i', Math.min(i, 12)); el.classList.add('rv'); });
+  setTimeout(() => els.forEach(el => { el.classList.remove('rv'); el.style.removeProperty('--rv-i'); }), 3200);
+  if (a.scope === 'all') root.querySelectorAll('.metric .v').forEach(countUp);
+}
+/* ตัวเลขวิ่ง: คงรูปแบบเดิม (จุลภาค ทศนิยม % ข้อความต่อท้าย "23 / 23") จบที่ข้อความเดิมเป๊ะ */
+function countUp(el){
+  if (el.children.length || /\d:\d/.test(el.textContent)) return;   /* เวลา 08:30 ไม่วิ่ง */
+  const txt = el.textContent, re = /\d[\d,]*(?:\.\d+)?/g, parts = [];
+  let m, last = 0, any = false;
+  while ((m = re.exec(txt))){
+    const raw = m[0], intPart = raw.split('.')[0];
+    parts.push(txt.slice(last, m.index));
+    const v = parseFloat(raw.replace(/,/g, ''));
+    if (v) any = true;
+    parts.push({v, dec: (raw.split('.')[1] || '').length, comma: raw.indexOf(',') >= 0, pad: intPart.charAt(0) === '0' && intPart.length > 1 ? intPart.length : 0});
+    last = m.index + raw.length;
+  }
+  parts.push(txt.slice(last));
+  if (!any) return;
+  const fmt = (p, k) => {
+    let t = (p.v * k).toFixed(p.dec), i = t.split('.')[0], d = t.split('.')[1];
+    if (p.pad) while (i.length < p.pad) i = '0' + i;
+    if (p.comma) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return d ? i + '.' + d : i;
+  };
+  const draw = k => { el.textContent = parts.map(p => typeof p === 'string' ? p : fmt(p, k)).join(''); };
+  const id = el._cu = (el._cu || 0) + 1, DELAY = 250, DUR = 1600;
+  let done = false;
+  const finish = () => { if (done || el._cu !== id) return; done = true; el.textContent = txt; };
+  draw(0);
+  const t0 = performance.now();
+  const step = now => {
+    if (done || el._cu !== id) return;
+    const x = (now - t0 - DELAY) / DUR;
+    if (x >= 1) return finish();
+    if (x > 0) draw(1 - Math.pow(1 - x, 4));
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(finish, DELAY + DUR + 150);   /* สำรอง: เบราว์เซอร์หยุด requestAnimationFrame ตอนแอปอยู่เบื้องหลัง */
+}
+/* ป้ายตัวเลข: เด้งเฉพาะตอนจำนวนเปลี่ยน (เทียบกับการวาดครั้งก่อนของช่องเดิม) */
+let BADGES = {};
+function popBadges(){
+  if (!MOTION_OK) return;
+  const now = {}, hit = [];
+  const see = (key, el) => {
+    const t = el.textContent, k = key + '|' + el.className.replace(' bpop', '') + '|' + t.replace(/\d+/g, '#');
+    if (!/\d/.test(t)) return;
+    now[k] = t;
+    if (BADGES[k] != null && BADGES[k] !== t) hit.push(el);
+  };
+  document.querySelectorAll('#app .cal > .cell').forEach((c, i) => c.querySelectorAll('.dot').forEach(d => see('c|' + S.month + '|' + i, d)));
+  document.querySelectorAll('#detail .dhead .tag').forEach(t => see('d|' + S.sel, t));
+  BADGES = now;
+  hit.forEach(el => { el.classList.add('bpop'); setTimeout(() => el.classList.remove('bpop'), 700); });
+}
+function go(t){ if (S.tab !== t) animate(); S.tab = t; render(); window.scrollTo(0, 0); }
 function render(){
   if (!S.data) return;
   if (S.tab === 'staff' && !isAdmin()) S.tab = 'cal';
@@ -625,6 +724,8 @@ function render(){
   $('app').innerHTML = v() + footer();
   const f = fid && $(fid);
   if (f){ f.focus(); if (pos) try { f.setSelectionRange(pos[0], pos[1]); } catch(e){} }
+  playAnim();
+  popBadges();
 }
 function footer(){
   const d = S.data;
@@ -698,9 +799,11 @@ function calendar(){
     <div class="cal">${dows}${cells.join('')}<\/div>
     <div class="legend"><span><span class="dot all"><\/span>เข้าทั้งหมด<\/span><span><span class="dot xtra"><\/span>เวรเพิ่ม<\/span><span><span class="dot sub"><\/span>มีคนแทน<\/span><span><span class="dot open"><\/span>หาคนแทน<\/span><span><span class="dot bad"><\/span>ขาด<\/span><span><span class="dot hd"><\/span>วันหยุดราชการ<\/span><span><span class="dot me"><\/span>เวรของคุณ<\/span><\/div>`;
 }
-function calMove(n){ const [y, m] = S.month.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); S.month = d.getFullYear() + '-' + pad(d.getMonth() + 1); render(); }
-function calToday(){ S.month = S.data.today.slice(0, 7); const nx = nextDay(); S.sel = nx ? nx.date : S.data.today; render(); }
+function calMove(n){ const [y, m] = S.month.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); S.month = d.getFullYear() + '-' + pad(d.getMonth() + 1); renderA(); }
+function calToday(){ S.month = S.data.today.slice(0, 7); const nx = nextDay(); S.sel = nx ? nx.date : S.data.today; renderA(); }
 function pickDay(k){
+  animate(S.tab !== 'cal' || S.month !== k.slice(0, 7) ? 'all' : (S.sel !== k ? 'detail' : ''));
+  if (S.tab === 'cal' && S.sel === k) ANIM = null;
   S.sel = k; S.month = k.slice(0, 7);
   if (S.tab !== 'cal') S.tab = 'cal';
   render();
@@ -852,7 +955,7 @@ function viewStats(){
     }
   }
   return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="eyebrow">สรุปรายคน<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">${label}<\/div><\/div>
-      <div class="seg">${ranges.map(r => `<button class="${S.statRange === r[0] ? 'on' : ''}" onclick="S.statRange='${r[0]}';render()">${r[1]}<\/button>`).join('')}<\/div><\/div>
+      <div class="seg">${ranges.map(r => `<button class="${S.statRange === r[0] ? 'on' : ''}" onclick="S.statRange='${r[0]}';renderA()">${r[1]}<\/button>`).join('')}<\/div><\/div>
     <div class="tablewrap"><table>
       <thead><tr><th>ชื่อ<\/th><th>เวรตามแพลน<\/th><th>ให้คนอื่นแทน<\/th><th>ไปแทนคนอื่น<\/th><th>มาแล้ว<\/th><th>ขาด<\/th><th>รอวันเวร<\/th><th>ไม่มีข้อมูลสแกน<\/th><\/tr><\/thead>
       <tbody>${rows.map(r => `<tr onclick="S.person='${esc(r.nick)}';render();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),30)" style="${S.person === r.nick ? 'background:var(--goldbg)' : ''}">
@@ -870,7 +973,7 @@ function viewHist(){
   const cls = {'แทนแล้ว':'sub','หาคนแทน':'warn','ยกเลิก':'','ถูกแทนที่':''};
   const fl = [['active','ที่ใช้อยู่'],['mine','ของฉัน'],['all','ทั้งหมด']];
   return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="eyebrow">ประวัติ<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">การแทนเวร<\/div><\/div>
-    <div class="seg">${fl.map(x => `<button class="${f === x[0] ? 'on' : ''}" onclick="S.histFilter='${x[0]}';render()">${x[1]}<\/button>`).join('')}<\/div><\/div>
+    <div class="seg">${fl.map(x => `<button class="${f === x[0] ? 'on' : ''}" onclick="S.histFilter='${x[0]}';renderA()">${x[1]}<\/button>`).join('')}<\/div><\/div>
     <div class="hist">${list.length ? list.map(s => `<div class="h" style="cursor:pointer" onclick="pickDay('${s.date}')">
       <div class="w"><b style="font-weight:500">${fmtDate(s.date)}<\/b> <span class="t2">· ${esc(s.owner)} <i class="ti ti-arrow-right" style="font-size:14px"><\/i> ${s.sub ? esc(s.sub) : '<i>ยังไม่มีคนแทน<\/i>'}<\/span>
         <div class="m">${s.reason ? esc(s.reason) + ' · ' : ''}บันทึกโดย ${esc(s.by)} ${esc(s.at)}${s.editAt ? ' · ' + esc(s.status) + ' โดย ' + esc(s.editBy || '-') + ' ' + esc(s.editAt) : ''}<\/div><\/div>
@@ -942,7 +1045,7 @@ function rQuick(k){
   else if (k === 'm-1') [S.rFrom, S.rTo] = monthRange(-1);
   else if (k === 'm3'){ S.rFrom = monthRange(-2)[0]; S.rTo = monthRange(0)[1]; }
   else { S.rFrom = t.getFullYear() + '-01-01'; S.rTo = t.getFullYear() + '-12-31'; }
-  render();
+  renderA();
 }
 /* ปฏิทินเล็กเลือกช่วงวัน */
 let RP = null;
@@ -987,7 +1090,7 @@ function rpPick(k){
   else { if (k < RP.a){ RP.b = RP.a; RP.a = k; } else RP.b = k; RP.picking = false; }
   drawRP();
 }
-function rpApply(){ S.rFrom = RP.a; S.rTo = RP.b; closeRP(); render(); }
+function rpApply(){ S.rFrom = RP.a; S.rTo = RP.b; closeRP(); renderA(); }
 function exportReport(){
   const rows = reportRows();
   const head = ['วันที่', 'วันหยุด', 'ผู้เข้าเวร', 'เจ้าของเวร', 'ประเภท', 'สแกนเข้า', 'สแกนออก', 'สถานะ', 'เหตุผล', 'บันทึกโดย', 'ที่มาเวลา', 'หมายเหตุวัน'];
@@ -1041,7 +1144,7 @@ function viewStaff(){
       <div class="search" style="flex:1;min-width:200px;max-width:360px"><i class="ti ti-search"><\/i><input class="in" id="sQ" placeholder="ค้นหา ชื่อเล่น รหัส ชื่อ-นามสกุล Username" value="${esc(S.sQ || '')}" oninput="S.sQ=this.value;$('staffBody').innerHTML=staffRows();$('staffCount').textContent=staffList().length+' / ${total} คน'"><\/div>
       <select class="in" style="width:auto" onchange="S.sSort=this.value;S.sDir=1;render()">${STAFF_SORT.map(x => `<option value="${x[0]}" ${key === x[0] ? 'selected' : ''}>เรียงตาม: ${x[1]}<\/option>`).join('')}<\/select>
       <button class="iconbtn" aria-label="สลับลำดับ" onclick="S.sDir=-(S.sDir||1);render()"><i class="ti ti-arrows-sort"><\/i><\/button>
-      <div class="seg">${filters.map(x => `<button class="${(S.sF || 'all') === x[0] ? 'on' : ''}" onclick="S.sF='${x[0]}';render()">${x[1]}<\/button>`).join('')}<\/div>
+      <div class="seg">${filters.map(x => `<button class="${(S.sF || 'all') === x[0] ? 'on' : ''}" onclick="S.sF='${x[0]}';renderA()">${x[1]}<\/button>`).join('')}<\/div>
       <span class="muted small" id="staffCount">${shown} / ${total} คน<\/span>
     <\/div>
     <div class="tablewrap"><table class="stafftbl">
