@@ -191,8 +191,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--s1);border:1px solid var(--line2);width:100%;max-width:560px;max-height:92dvh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;animation:up .18s ease-out}
-@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.sheet{background:var(--s1);border:1px solid var(--line2);width:100%;max-width:560px;max-height:92dvh;border-radius:16px 16px 0 0;display:flex;flex-direction:column}
 .sheet header{padding:16px 18px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .sheet header h3{margin:0;font-size:16px;font-weight:600;flex:1}
 .sheet .body{padding:14px 18px;overflow-y:auto;flex:1}
@@ -294,25 +293,74 @@ table.report tr.first td{border-top:1px solid var(--line2)}
   .ov{align-items:center}
   .sheet{border-radius:16px;max-height:86vh}
 }
-/* ===== อนิเมชัน (เพิ่มเฉพาะการเคลื่อนไหว — ไม่แตะสี/ขนาด/เลย์เอาต์) ===== */
+/* ===== ขนาด: ของที่อยู่แถวเดียวกันสูงเท่ากัน (คอม 42px · มือถือ 44px) — ไม่เปลี่ยนสี/ธีม ===== */
+.seg{height:42px;align-items:stretch;position:relative}
+.seg button{display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.in{height:42px;padding-top:0;padding-bottom:0}
+.ctl .btn,.ctl .iconbtn{height:42px;padding-top:0;padding-bottom:0}
+.ctl .iconbtn{width:42px}
+.calhead .btn.sm{font-size:14px}
+@media (min-width:900px){ nav.tabs button{height:40px} .acct{height:40px} }
+@media (max-width:640px){
+  .seg,.in,.ctl .btn,.ctl .iconbtn{height:44px}
+  .ctl .iconbtn{width:44px}
+}
+/* ป้ายช่องในฟอร์ม 2 คอลัมน์: บรรทัดเดียว ตรงแนวกัน (ข้อความเต็มอยู่ใน title) */
+.grid2 label.f{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:20px;height:20px}
+/* แถบไฮไลต์ไหล: ตัวที่เลือกโปร่งพื้น ให้แคปซูล (.gpill) เป็นพื้นแทน */
+@media (min-width:900px){ nav.tabs{position:relative} }   /* มือถือเป็น position:fixed อยู่แล้ว */
+nav.tabs button{position:relative;z-index:1}
+.gpill{position:absolute;left:0;top:0;pointer-events:none;border-radius:8px;z-index:0}
+nav.tabs > .gpill{background:var(--goldbg)}
+nav.tabs.glide button.on,nav.tabs.glide button.on:hover{background:none}
+.seg > .gpill{background:var(--s3);border-radius:7px}
+.seg.glide button.on{background:none}
+.cal{position:relative}
+.cal > .gpill{z-index:6;border-radius:10px;background:var(--goldbg);box-shadow:inset 0 0 0 2px var(--gold)}
+.cal.glide .cell.sel{border-color:var(--line);box-shadow:none;background:var(--s1)}
+.cal.glide .cell.sel.duty{border-color:var(--line2);background:var(--s2)}
+.cal.glide .cell.sel.holiday{border-color:rgba(224,139,122,.35)}
+@media (max-width:640px){ .cal > .gpill{border-radius:8px} }
+.opts.single{position:relative}
+.opts.single > .opt{position:relative;z-index:1}
+.opts.single > .gpill{z-index:2;border-radius:10px;background:var(--goldbg);box-shadow:inset 0 0 0 1px var(--gold)}
+.opts.single.glide > .opt.on{border-color:var(--line);background:var(--s2)}
+
+/* ===== อนิเมชัน (เฉพาะ opacity / transform · เคารพการตั้งค่าลดการเคลื่อนไหว) ===== */
 @media (prefers-reduced-motion:no-preference){
-  @keyframes rv{from{opacity:0;transform:translateY(22px);filter:blur(10px)}to{transform:none;filter:none}}
-  .rv{animation:rv 1.15s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--rv-i,0)*90ms)}
-  @keyframes toastin{from{opacity:0;transform:translate(-50%,24px);filter:blur(8px)}to{opacity:1;transform:translate(-50%,0);filter:none}}
-  .toast,.stale{animation:toastin .75s cubic-bezier(.16,1,.3,1) both}
+  /* การ์ด/ช่องปฏิทินเข้าหน้า: ลอยขึ้น + จางเข้า */
+  @keyframes rv{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  .rv{animation:rv .8s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--rv-i,0)*55ms)}
+  @keyframes toastin{from{opacity:0;transform:translate3d(-50%,16px,0)}to{opacity:1;transform:translate3d(-50%,0,0)}}
+  .toast,.stale{animation:toastin .55s cubic-bezier(.22,1,.36,1) both}
   @keyframes bpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
   .bpop{animation:bpop .6s cubic-bezier(.34,1.56,.64,1)}
-  .btn,nav.tabs button,.seg button,.iconbtn,.acct,.menu button,.rpcal button{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,background-color .35s ease,border-color .35s ease,color .35s ease}
+  /* ป๊อปอัป: พื้นหลังจางเข้า กล่องลอยขึ้นเล็กน้อย */
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @keyframes popup{from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes dropin{from{opacity:0;transform:translate3d(0,-6px,0) scale(.98)}to{opacity:1;transform:none}}
+  .ov{animation:fadein .28s ease both}
+  .sheet{animation:popup .5s cubic-bezier(.22,1,.36,1) both}
+  .menu,.rppop{animation:dropin .35s cubic-bezier(.22,1,.36,1) both;transform-origin:top right}
+  .btn,nav.tabs button,.seg button,.iconbtn,.acct,.menu button,.rpcal button{transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .35s ease,border-color .35s ease,color .6s ease}
   .btn:not(:disabled):active,nav.tabs button:active,.seg button:active,.iconbtn:active,.acct:active{transform:scale(.97)}
   .sheet footer .btn{transition:none}
   .sheet footer .btn:active{transform:none}
-  .cell,.p,.h[onclick]{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,border-color .35s ease}
+  .cell,.p,.h[onclick]{transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .35s ease}
   @media (hover:hover) and (pointer:fine){
     .btn:not(:disabled):hover,.iconbtn:hover,.seg button:hover,.acct:hover{box-shadow:0 4px 14px rgba(0,0,0,.28)}
+    .seg button:hover,.seg.glide button.on:hover{box-shadow:none}
     .sheet footer .btn:hover{box-shadow:none}
     .cell.duty:hover,.cell.cancel:hover,.people > .p:hover{transform:scale(1.03);box-shadow:0 10px 26px rgba(0,0,0,.42);position:relative;z-index:5}
+    .cal.glide .cell.sel:hover{transform:none}
     .hist > .h[onclick]:hover{transform:scale(1.01);box-shadow:0 10px 26px rgba(0,0,0,.42);position:relative;z-index:5}
   }
+  /* แคปซูลไหลจากตัวเดิมไปตัวใหม่ */
+  .gpill.go{transition:transform .9s cubic-bezier(.16,1,.3,1),width .9s cubic-bezier(.16,1,.3,1),height .9s cubic-bezier(.16,1,.3,1),opacity .3s ease;will-change:transform}
+  /* ของที่ถูกดันไหลไปที่ใหม่ (FLIP) และข้อความที่เปลี่ยนจางเข้า */
+  .flip{transition:transform .9s cubic-bezier(.16,1,.3,1)}
+  @keyframes swapin{from{opacity:0;transform:translate3d(8px,0,0)}to{opacity:1;transform:none}}
+  .swapin{display:inline-block;animation:swapin .7s cubic-bezier(.16,1,.3,1) both}
 }
 </style>
 </head>
@@ -329,7 +377,7 @@ table.report tr.first td{border-top:1px solid var(--line2)}
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxOacNTG4tGdFwtELxqvnEA-kjo1rDqyAWKIXm6z89foVDzj3k6Y1ugJE3Ut9rSFdY/exec";
-const PAGE_VERSION = '2026-12-01.1';
+const PAGE_VERSION = '2026-12-04.1';
 
 /* ---------- ตัวเรียกเซิร์ฟเวอร์ ---------- */
 function call(fn, ...args){
@@ -650,11 +698,21 @@ function renderA(){ animate(); render(); }
 function playAnim(){
   const a = ANIM; ANIM = null;
   if (!MOTION_OK || !a || Date.now() - a.at > 15000) return;
-  const root = a.scope === 'detail' ? $('detail') : $('app');
+  const root = a.scope === 'detail' ? $('detail') : (a.scope === 'person' ? $('pdetail') : $('app'));
   if (!root) return;
   if (a.scope === 'all') PLAYED_AT = Date.now();
-  const els = [].slice.call(root.querySelectorAll('.banner, .card, .metric, .cal > .cell, .people > .p, .hist > .h, .tablewrap tbody tr')).slice(0, 48);
-  els.forEach((el, i) => { el.style.setProperty('--rv-i', Math.min(i, 12)); el.classList.add('rv'); });
+  /* การ์ดใหญ่ก่อน แล้วค่อยแถว/ช่อง รวมไม่เกิน 60 ชิ้น · ระยะห่างทีละ 55ms แต่ไม่เกิน 10 ขั้น ให้จบเร็ว */
+  const SEL = '.banner, .card, .metric, .cal > .cell, .people > .p, .hist > .h, .tablewrap tbody tr, .grp';
+  const all = [].slice.call(root.querySelectorAll(SEL)), blocks = all.filter(el => el.matches('.banner, .card, .metric'));
+  const pick = new Set(blocks.slice(0, 60)); all.forEach(el => { if (pick.size < 60) pick.add(el); });
+  const els = all.filter(el => pick.has(el));
+  let k = 0;
+  els.forEach(el => {
+    let i;
+    if (el.matches('.cal > .cell')){ const n = [].indexOf.call(el.parentNode.querySelectorAll(':scope > .cell'), el); i = 1 + (Math.floor(n / 7) + n % 7) * .6; }   /* ช่องปฏิทินไล่เป็นคลื่นแนวทแยง */
+    else i = Math.min(k++, 10);
+    el.style.setProperty('--rv-i', Math.min(i, 10).toFixed(2)); el.classList.add('rv');
+  });
   setTimeout(() => els.forEach(el => { el.classList.remove('rv'); el.style.removeProperty('--rv-i'); }), 3200);
   if (a.scope === 'all') root.querySelectorAll('.metric .v').forEach(countUp);
 }
@@ -680,7 +738,7 @@ function countUp(el){
     return d ? i + '.' + d : i;
   };
   const draw = k => { el.textContent = parts.map(p => typeof p === 'string' ? p : fmt(p, k)).join(''); };
-  const id = el._cu = (el._cu || 0) + 1, DELAY = 250, DUR = 1600;
+  const id = el._cu = (el._cu || 0) + 1, DELAY = 150, DUR = 1100;
   let done = false;
   const finish = () => { if (done || el._cu !== id) return; done = true; el.textContent = txt; };
   draw(0);
@@ -711,10 +769,100 @@ function popBadges(){
   BADGES = now;
   hit.forEach(el => { el.classList.add('bpop'); setTimeout(() => el.classList.remove('bpop'), 700); });
 }
+/* ---------- แถบไฮไลต์ไหล (sliding pill) + ของที่ถูกดันไหลตาม (FLIP) ----------
+ * หน้าจอถูกวาดใหม่ทั้งหน้าทุกครั้ง → ก่อนวาดจำตำแหน่งแคปซูลที่เห็นอยู่ (รวมกรณีกำลังไหลค้าง)
+ * หลังวาดสร้างแคปซูลใหม่ที่ตำแหน่งเดิมแล้วค่อยไหลไปตัวที่เลือก · ตำแหน่งไม่เปลี่ยน (อัปเดตเบื้องหลัง) = ไม่ขยับ
+ */
+const GL = {};
+let GL_LIVE = {}, FL = {}, FL_TXT = {};
+const shownEl = el => !!(el && (el.offsetWidth || el.offsetHeight));
+function snapMotion(){
+  GL_LIVE = {}; FL = {};
+  document.querySelectorAll('.gpill').forEach(p => {
+    const box = p.parentElement, k = box && box.dataset.gk;
+    if (!k || p.style.opacity === '0' || !shownEl(box)) return;
+    const a = p.getBoundingClientRect(), b = box.getBoundingClientRect();
+    GL_LIVE[k] = {x: a.left - b.left - box.clientLeft, y: a.top - b.top - box.clientTop, w: a.width, h: a.height, ctx: p.dataset.ctx || ''};
+  });
+  document.querySelectorAll('#app [data-flip]').forEach(el => {
+    if (!shownEl(el)) return;
+    const r = el.getBoundingClientRect(); FL[el.dataset.flip] = {x: r.left + window.scrollX, y: r.top + window.scrollY};
+  });
+}
+/* วางแคปซูลของกล่อง box ไว้ใต้ตัวที่เลือก on · anim = ไหลจากตำแหน่งเดิม · ctx ต่าง (เช่นเปลี่ยนเดือน) = วางเลยไม่ไหล */
+function placePill(box, key, on, anim, ctx){
+  ctx = ctx || '';
+  box.dataset.gk = key;
+  let pill = box.querySelector(':scope > .gpill');
+  if (!pill){ pill = document.createElement('span'); pill.className = 'gpill'; pill.setAttribute('aria-hidden', 'true'); box.prepend(pill); }
+  box.classList.add('glide');
+  if (!shownEl(on)){
+    const from = GL_LIVE[key];
+    if (anim && MOTION_OK && from && from.ctx === ctx){   // เคยมีตัวที่เลือก → แคปซูลจางหายที่เดิม ไม่หายวับ
+      pill.classList.remove('go'); pill.style.width = from.w + 'px'; pill.style.height = from.h + 'px';
+      pill.style.transform = `translate3d(${from.x}px,${from.y}px,0)`; void pill.offsetWidth; pill.classList.add('go');
+    }
+    pill.style.opacity = '0'; GL[key] = null; return;
+  }
+  const to = {x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight, ctx};
+  const set = r => { pill.style.width = r.w + 'px'; pill.style.height = r.h + 'px'; pill.style.transform = `translate3d(${r.x}px,${r.y}px,0)`; };
+  const from = GL_LIVE[key] || GL[key];
+  const moved = from && from.ctx === ctx && (Math.abs(from.x - to.x) > 1 || Math.abs(from.y - to.y) > 1 || Math.abs(from.w - to.w) > 1 || Math.abs(from.h - to.h) > 1);
+  pill.dataset.ctx = ctx; pill.style.opacity = '';
+  if (anim && MOTION_OK && moved){
+    pill.classList.remove('go'); set(from); void pill.offsetWidth;   // เริ่มที่ตัวเดิม…
+    pill.classList.add('go'); set(to);                                // …แล้วไหลไปตัวใหม่
+  } else { pill.classList.remove('go'); set(to); }
+  GL[key] = to;
+}
+function glideAll(anim){
+  const nav = $('tabs'); if (nav && shownEl(nav)) placePill(nav, 'tabs', nav.querySelector(':scope > button.on'), anim);
+  document.querySelectorAll('#app .seg').forEach((sg, i) => placePill(sg, 'seg:' + S.tab + ':' + i, sg.querySelector(':scope > button.on'), anim));
+  const cal = document.querySelector('#app .cal');
+  if (cal) placePill(cal, 'cal', cal.querySelector(':scope > .cell.sel:not(.out)') || cal.querySelector(':scope > .cell.sel'), anim, S.month);
+  GL_LIVE = {};
+}
+/* ของที่ถูกดันเพราะข้างๆ เปลี่ยนขนาด → ไหลจากที่เดิมไปที่ใหม่ · ข้อความที่เปลี่ยนจางเข้า */
+function flipAfter(){
+  document.querySelectorAll('#app [data-flip]').forEach(el => {
+    const k = el.dataset.flip, old = FL[k];
+    const tx = el.querySelector('.fliptxt');
+    if (tx){ const t = tx.textContent; if (MOTION_OK && FL_TXT[k] != null && FL_TXT[k] !== t){ tx.classList.add('swapin'); setTimeout(() => tx.classList.remove('swapin'), 800); } FL_TXT[k] = t; }
+    if (!old || !MOTION_OK || !shownEl(el)) return;
+    const r = el.getBoundingClientRect(), dx = old.x - (r.left + window.scrollX), dy = old.y - (r.top + window.scrollY);
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    el.classList.remove('flip'); el.style.transform = `translate3d(${dx}px,${dy}px,0)`; void el.offsetWidth;
+    el.classList.add('flip'); el.style.transform = '';
+    clearTimeout(el._fl); el._fl = setTimeout(() => el.classList.remove('flip'), 950);
+  });
+  FL = {};
+}
+window.addEventListener('resize', () => { if (S.data) glideAll(false); document.querySelectorAll('.opts.single').forEach(b => optPill(b, false)); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S.data) glideAll(false); });
+/* ตัวเลือกในป๊อปอัปที่สลับในที่ (ไม่วาดใหม่) → ดู class / การซ่อนด้วยตัวกรอง แล้วไหลแคปซูลตาม */
+function optPill(box, anim){
+  const pill = box.querySelector(':scope > .gpill'), on = box.querySelector(':scope > .opt.on');
+  if (!pill){ placePill(box, 'opts', on, false); return; }
+  box.classList.add('glide');
+  if (!shownEl(on)){ pill.style.opacity = '0'; return; }
+  const wasHidden = pill.style.opacity === '0';
+  pill.style.opacity = '';
+  if (anim && MOTION_OK && !wasHidden) pill.classList.add('go'); else pill.classList.remove('go');
+  pill.style.width = on.offsetWidth + 'px'; pill.style.height = on.offsetHeight + 'px';
+  pill.style.transform = `translate3d(${on.offsetLeft}px,${on.offsetTop}px,0)`;
+}
+function watchOpts(box){
+  if (!box) return;
+  box.classList.add('single');
+  optPill(box, false);
+  new MutationObserver(list => { if (list.some(m => m.target.parentElement === box && !m.target.classList.contains('gpill'))) optPill(box, true); })
+    .observe(box, {subtree: true, attributes: true, attributeFilter: ['class', 'style']});
+}
 function go(t){ if (S.tab !== t) animate(); S.tab = t; render(); window.scrollTo(0, 0); }
 function render(){
   if (!S.data) return;
   if (S.tab === 'staff' && !isAdmin()) S.tab = 'cal';
+  snapMotion();
   $('tabs').innerHTML = tabs().map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')"><i class="ti ${t[1]}"><\/i>${t[2]}<\/button>`).join('');
   $('acctAv').innerHTML = initial(ME().nick);
   $('acctNm').textContent = ME().nick;
@@ -726,6 +874,8 @@ function render(){
   if (f){ f.focus(); if (pos) try { f.setSelectionRange(pos[0], pos[1]); } catch(e){} }
   playAnim();
   popBadges();
+  glideAll(true);
+  flipAfter();
 }
 function footer(){
   const d = S.data;
@@ -790,7 +940,7 @@ function calendar(){
     cells.push(`<button class="${cls.join(' ')}" onclick="pickDay('${k}')">${inner}<\/button>`);
   }
   const dows = ['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'].map((x, i) => `<div class="dow${i === 5 ? ' sat' : ''}">${x}<\/div>`).join('');
-  return `<div class="calhead">
+  return `<div class="calhead ctl">
       <div class="m">${TH_MON_FULL[m - 1]} <span class="y">${y}<\/span><\/div><div class="sp"><\/div>
       <button class="btn sm ghost" onclick="calToday()">วันนี้<\/button>
       <button class="iconbtn" aria-label="เดือนก่อน" onclick="calMove(-1)"><i class="ti ti-chevron-left"><\/i><\/button>
@@ -946,24 +1096,31 @@ function viewStats(){
     const r = rows.find(x => x.nick === S.person);
     if (r){
       const ord = r.rows.slice().sort((a, b) => b.d.date.localeCompare(a.d.date));
-      detail = `<h2 style="margin-top:22px">${esc(r.nick)} · ${label}<\/h2><div class="hist">${ord.map(x => {
+      detail = `<div id="pdetail"><h2 style="margin-top:22px">${esc(r.nick)} · ${label}<\/h2><div class="hist">${ord.map(x => {
         const st = STATUS[x.p.status] || ['', ''];
         const role = x.role === 'sub' ? `ไปแทน ${esc(x.p.owner)}` : (x.role === 'gave' ? (x.p.actual ? `${esc(x.p.actual)} มาแทน` : 'แจ้งไม่มา') : 'เวรของตัวเอง');
         const shown = x.role === 'gave' ? '' : `<span class="st ${st[1]}">${st[0]}<\/span>`;
         return `<div class="h" style="cursor:pointer" onclick="pickDay('${x.d.date}')"><div class="w"><b>${fmtDate(x.d.date)}<\/b><div class="m">${role}${x.p.scan && x.p.scan.in && x.role !== 'gave' ? ' · สแกน ' + esc(x.p.scan.in) : ''}<\/div><\/div>${shown}<\/div>`;
-      }).join('') || '<div class="card empty">ไม่มีรายการ<\/div>'}<\/div>`;
+      }).join('') || '<div class="card empty">ไม่มีรายการ<\/div>'}<\/div><\/div>`;
     }
   }
   return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="eyebrow">สรุปรายคน<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">${label}<\/div><\/div>
-      <div class="seg">${ranges.map(r => `<button class="${S.statRange === r[0] ? 'on' : ''}" onclick="S.statRange='${r[0]}';renderA()">${r[1]}<\/button>`).join('')}<\/div><\/div>
+      <div class="seg" data-flip="sseg">${ranges.map(r => `<button class="${S.statRange === r[0] ? 'on' : ''}" onclick="S.statRange='${r[0]}';renderA()">${r[1]}<\/button>`).join('')}<\/div><\/div>
     <div class="tablewrap"><table>
       <thead><tr><th>ชื่อ<\/th><th>เวรตามแพลน<\/th><th>ให้คนอื่นแทน<\/th><th>ไปแทนคนอื่น<\/th><th>มาแล้ว<\/th><th>ขาด<\/th><th>รอวันเวร<\/th><th>ไม่มีข้อมูลสแกน<\/th><\/tr><\/thead>
-      <tbody>${rows.map(r => `<tr onclick="S.person='${esc(r.nick)}';render();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),30)" style="${S.person === r.nick ? 'background:var(--goldbg)' : ''}">
+      <tbody>${rows.map(r => `<tr onclick="pickPerson('${esc(r.nick)}')" style="${S.person === r.nick ? 'background:var(--goldbg)' : ''}">
         <td><b style="font-weight:500">${esc(r.nick)}<\/b><\/td><td>${n(r.plan)}<\/td><td>${n(r.gave)}<\/td><td>${n(r.covered)}<\/td>
         <td style="color:var(--ok)">${n(r.came)}<\/td><td style="color:var(--bad)">${n(r.absent)}<\/td><td>${n(r.upcoming)}<\/td><td>${n(r.nodata)}<\/td><\/tr>`).join('')}<\/tbody>
     <\/table><\/div>
     <div class="muted small" style="margin-top:8px">กดที่ชื่อเพื่อดูรายละเอียด · "ขาด" นับเฉพาะวันที่มีข้อมูลสแกนนิ้วแล้วแต่ไม่พบคนนั้น<\/div>
     ${detail}`;
+}
+
+/* กดชื่อในตารางสรุปรายคน: รายการของคนนั้นจางเข้า (เฉพาะตอนเปลี่ยนคน) */
+function pickPerson(nick){
+  if (S.person !== nick) animate('person');
+  S.person = nick; render();
+  setTimeout(() => window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'}), 30);
 }
 
 /* ---------- ประวัติแทน ---------- */
@@ -973,7 +1130,7 @@ function viewHist(){
   const cls = {'แทนแล้ว':'sub','หาคนแทน':'warn','ยกเลิก':'','ถูกแทนที่':''};
   const fl = [['active','ที่ใช้อยู่'],['mine','ของฉัน'],['all','ทั้งหมด']];
   return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="eyebrow">ประวัติ<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">การแทนเวร<\/div><\/div>
-    <div class="seg">${fl.map(x => `<button class="${f === x[0] ? 'on' : ''}" onclick="S.histFilter='${x[0]}';renderA()">${x[1]}<\/button>`).join('')}<\/div><\/div>
+    <div class="seg" data-flip="hseg">${fl.map(x => `<button class="${f === x[0] ? 'on' : ''}" onclick="S.histFilter='${x[0]}';renderA()">${x[1]}<\/button>`).join('')}<\/div><\/div>
     <div class="hist">${list.length ? list.map(s => `<div class="h" style="cursor:pointer" onclick="pickDay('${s.date}')">
       <div class="w"><b style="font-weight:500">${fmtDate(s.date)}<\/b> <span class="t2">· ${esc(s.owner)} <i class="ti ti-arrow-right" style="font-size:14px"><\/i> ${s.sub ? esc(s.sub) : '<i>ยังไม่มีคนแทน<\/i>'}<\/span>
         <div class="m">${s.reason ? esc(s.reason) + ' · ' : ''}บันทึกโดย ${esc(s.by)} ${esc(s.at)}${s.editAt ? ' · ' + esc(s.status) + ' โดย ' + esc(s.editBy || '-') + ' ' + esc(s.editAt) : ''}<\/div><\/div>
@@ -1007,6 +1164,7 @@ function viewReport(){
   const dates = new Set(rows.map(r => r.d.date));
   const cnt = k => rows.filter(r => k.indexOf(r.p.status) >= 0).length;
   const quick = [['m0','เดือนนี้'],['m-1','เดือนก่อน'],['m3','3 เดือน'],['y','ปีนี้']];
+  const qOn = quickKey();
   const metric = (label, v, color) => `<div class="metric"><div class="muted small">${label}<\/div><div class="v" ${color ? `style="color:${color}"` : ''}>${v}<\/div><\/div>`;
   let body = '', last = '';
   rows.forEach(r => {
@@ -1026,12 +1184,12 @@ function viewReport(){
   });
   return `<div class="row" style="justify-content:space-between;margin-bottom:14px;align-items:flex-end">
       <div><div class="eyebrow">ตรวจสอบย้อนหลัง<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">สรุปการเข้าเวร<\/div><\/div>
-      <div class="row">
-        <div class="seg">${quick.map(x => `<button onclick="rQuick('${x[0]}')">${x[1]}<\/button>`).join('')}<\/div>
-        <div class="rp"><button class="btn" onclick="toggleRP(event)"><i class="ti ti-calendar"><\/i>${fmtShort(S.rFrom)} – ${fmtShort(S.rTo)}<\/button><\/div>
+      <div class="row ctl">
+        <div class="seg" data-flip="rseg">${quick.map(x => `<button class="${qOn === x[0] ? 'on' : ''}" onclick="rQuick('${x[0]}')">${x[1]}<\/button>`).join('')}<\/div>
+        <div class="rp" data-flip="rp"><button class="btn" onclick="toggleRP(event)"><i class="ti ti-calendar"><\/i><span class="fliptxt">${fmtShort(S.rFrom)} – ${fmtShort(S.rTo)}<\/span><\/button><\/div>
       <\/div><\/div>
     <div class="metrics">${metric('วันที่มีเวร', dates.size)}${metric('รายการเข้าเวร', rows.length)}${metric('มาแล้ว', cnt(['present','sub']), 'var(--ok)')}${metric('มาแทน', rows.filter(r => r.type === 'มาแทน').length, 'var(--sub)')}${metric('ขาด', cnt(['absent','subabsent']), 'var(--bad)')}${metric('ไม่มีข้อมูลสแกน', cnt(['noscan']))}<\/div>
-    <div class="row" style="margin:14px 0 10px;justify-content:space-between">
+    <div class="row ctl" style="margin:14px 0 10px;justify-content:space-between">
       <div class="search" style="flex:1;max-width:320px"><i class="ti ti-search"><\/i><input class="in" id="rQ" placeholder="ค้นหาชื่อพนักงาน" value="${esc(S.rQ || '')}" oninput="S.rQ=this.value;rRefresh()"><\/div>
       <button class="btn sm" onclick="exportReport()"><i class="ti ti-download"><\/i>ดาวน์โหลด CSV (Excel)<\/button><\/div>
     <div class="tablewrap" id="rTable"><table class="report">
@@ -1039,6 +1197,15 @@ function viewReport(){
       <tbody>${body || '<tr><td colspan="8" class="empty">ไม่มีเวรในช่วงนี้<\/td><\/tr>'}<\/tbody><\/table><\/div>`;
 }
 function rRefresh(){ render(); }
+/* ช่วงที่เลือกตรงกับปุ่มลัดไหน (ไว้แสดงแคปซูล) — ช่วงที่เลือกเองจากปฏิทินจะไม่มีแคปซูล */
+function quickKey(){
+  const y = S.data.today.slice(0, 4), a = S.rFrom, b = S.rTo, eq = r => r[0] === a && r[1] === b;
+  if (eq(monthRange(0))) return 'm0';
+  if (eq(monthRange(-1))) return 'm-1';
+  if (a === monthRange(-2)[0] && b === monthRange(0)[1]) return 'm3';
+  if (a === y + '-01-01' && b === y + '-12-31') return 'y';
+  return '';
+}
 function rQuick(k){
   const t = pd(S.data.today);
   if (k === 'm0') [S.rFrom, S.rTo] = monthRange(0);
@@ -1138,13 +1305,13 @@ function viewStaff(){
   const th = (k, label, left) => `<th style="${left ? 'text-align:left;' : ''}cursor:pointer" onclick="sortBy('${k}')">${label}${key === k ? ` <i class="ti ti-arrow-${dir > 0 ? 'up' : 'down'}" style="font-size:13px;color:var(--gold2)"><\/i>` : ''}<\/th>`;
   const filters = [['all','ทั้งหมด'],['on','ใช้งาน'],['off','ปิด'],['noacc','ยังไม่มีบัญชี'],['admin','admin']];
   const total = S.data.staff.length, shown = staffList().length;
-  return `<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="eyebrow">ผู้ดูแลระบบ<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">พนักงานและบัญชีผู้ใช้<\/div><\/div>
+  return `<div class="row ctl" style="justify-content:space-between;margin-bottom:14px"><div><div class="eyebrow">ผู้ดูแลระบบ<\/div><div style="font-size:19px;font-weight:600;margin-top:2px">พนักงานและบัญชีผู้ใช้<\/div><\/div>
       <button class="btn gold" onclick="openStaff(null)"><i class="ti ti-user-plus"><\/i>เพิ่มพนักงาน<\/button><\/div>
-    <div class="row" style="margin-bottom:10px">
+    <div class="row ctl" style="margin-bottom:10px">
       <div class="search" style="flex:1;min-width:200px;max-width:360px"><i class="ti ti-search"><\/i><input class="in" id="sQ" placeholder="ค้นหา ชื่อเล่น รหัส ชื่อ-นามสกุล Username" value="${esc(S.sQ || '')}" oninput="S.sQ=this.value;$('staffBody').innerHTML=staffRows();$('staffCount').textContent=staffList().length+' / ${total} คน'"><\/div>
       <select class="in" style="width:auto" onchange="S.sSort=this.value;S.sDir=1;render()">${STAFF_SORT.map(x => `<option value="${x[0]}" ${key === x[0] ? 'selected' : ''}>เรียงตาม: ${x[1]}<\/option>`).join('')}<\/select>
       <button class="iconbtn" aria-label="สลับลำดับ" onclick="S.sDir=-(S.sDir||1);render()"><i class="ti ti-arrows-sort"><\/i><\/button>
-      <div class="seg">${filters.map(x => `<button class="${(S.sF || 'all') === x[0] ? 'on' : ''}" onclick="S.sF='${x[0]}';renderA()">${x[1]}<\/button>`).join('')}<\/div>
+      <div class="seg" data-flip="fseg">${filters.map(x => `<button class="${(S.sF || 'all') === x[0] ? 'on' : ''}" onclick="S.sF='${x[0]}';renderA()">${x[1]}<\/button>`).join('')}<\/div>
       <span class="muted small" id="staffCount">${shown} / ${total} คน<\/span>
     <\/div>
     <div class="tablewrap"><table class="stafftbl">
@@ -1176,6 +1343,7 @@ function openStaff(i){
     <select class="in" id="sfRole"><option value="0">พนักงาน — ดูเวร แจ้งมาไม่ได้ รับแทนเวร<\/option><option value="1" ${s.admin ? 'selected' : ''}>ผู้ดูแลระบบ — จัดการพนักงาน บัญชี และแก้ย้อนหลัง<\/option><\/select>
     <label class="chk"><input type="checkbox" id="sfActive" ${s.active ? 'checked' : ''}> ใช้งานอยู่ (ปิด = ไม่แสดงในรายชื่อคนแทน และเข้าระบบไม่ได้)<\/label>`,
     `<button class="btn" onclick="closeModal()">ยกเลิก<\/button><button class="btn gold" id="sfSave" onclick="saveStaffForm(${isNew})">บันทึก<\/button>`);
+  document.querySelectorAll('.sheet .grid2 label.f').forEach(l => { l.title = l.textContent; });   /* ป้ายยาวถูกตัดให้อยู่บรรทัดเดียว → อ่านเต็มได้จาก title */
 }
 function saveStaffForm(isNew){
   const o = {
@@ -1231,7 +1399,7 @@ function openPerson(date, owner){
       ${p.swap.reason ? `<div style="margin-top:4px">เหตุผล: ${esc(p.swap.reason)}<\/div>` : ''}<\/div>`;
   if (p.scan && p.scan.in) info += `<div style="margin-top:14px"><i class="ti ti-fingerprint" style="color:var(--gold2)"><\/i> สแกนเข้า <b>${esc(p.scan.in)}<\/b>${p.scan.out ? ' · ออก <b>' + esc(p.scan.out) + '<\/b>' : ''} <span class="muted small">(${esc(p.scan.src.join(', '))})<\/span><\/div>`;
   if (isAdmin() && !day.cancelled) info += `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px" class="eyebrow">ผู้ดูแล · บันทึกการมาเอง<\/div>
-    <div class="row" style="margin-top:8px"><input class="in" id="mIn" type="time" style="width:auto" value="08:30"><input class="in" id="mOut" type="time" style="width:auto">
+ <div class="row ctl" style="margin-top:8px"><input class="in" id="mIn" type="time" style="width:auto" value="08:30"><input class="in" id="mOut" type="time" style="width:auto">
     <button class="btn sm" onclick="markAtt('${date}','${esc(p.actual || p.owner)}')">ทำเครื่องหมายว่ามา<\/button>
     ${p.scan && p.scan.src.indexOf('บันทึกมือ') >= 0 ? `<button class="btn sm danger" onclick="markAtt('${date}','${esc(p.actual || p.owner)}',true)">ลบที่บันทึกมือ<\/button>` : ''}<\/div>`;
   const btns = [];
@@ -1280,6 +1448,7 @@ function openSwap(date, owner){
     <\/div>
     <div class="muted small" style="margin-top:12px">บันทึกโดย ${esc(ME().nick)}<\/div>`,
     `<button class="btn" onclick="closeModal()">ยกเลิก<\/button><button class="btn gold" id="swSave" onclick="doSwap('${date}','${esc(owner)}')">บันทึก<\/button>`);
+  watchOpts($('candList'));
 }
 function filterCand(){
   const q = $('swQ').value.trim();
