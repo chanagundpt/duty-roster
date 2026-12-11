@@ -476,6 +476,8 @@ function relDay(s){
 
 /* ---------- ตัวช่วย ---------- */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ข้อความที่ฝังเป็น '...' ในคำสั่ง onclick (ชื่อที่มี ' หรือ \ เคยทำให้ปุ่มกดไม่ได้) */
+const jsq = s => esc(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
 const $ = id => document.getElementById(id);
 function toast(msg, err){
   const t = document.createElement('div');
@@ -542,7 +544,7 @@ function drawSuList(){
 function drawSuNames(){
   const q = SU.q.trim().toLowerCase();
   const l = SU.list.filter(s => !q || s.nick.toLowerCase().includes(q));
-  $('suNames').innerHTML = l.length ? l.map(s => `<button type="button" class="su-name" onclick="suPick('${esc(s.nick)}')">
+  $('suNames').innerHTML = l.length ? l.map(s => `<button type="button" class="su-name" onclick="suPick('${jsq(s.nick)}')">
       <span class="av">${initial(s.nick)}<\/span><span>${esc(s.nick)}<\/span><i class="ti ti-chevron-right"><\/i><\/button>`).join('')
     : '<div class="muted small" style="padding:10px 2px">ไม่พบชื่อที่ค้นหา<\/div>';
 }
@@ -973,7 +975,7 @@ function personRow(day, p){
     sub = `แจ้งไม่มา ยังไม่มีคนแทน${p.swap.reason ? ' · ' + esc(p.swap.reason) : ''}`;
   } else { name = esc(p.owner); sub = ''; }
   if (p.scan && p.scan.in) sub += (sub ? ' · ' : '') + `สแกน ${esc(p.scan.in)}${p.scan.out ? '–' + esc(p.scan.out) : ''}`;
-  return `<button class="p${isMine(p) ? ' mine' : ''}" onclick="openPerson('${day.date}','${esc(p.owner)}')">
+  return `<button class="p${isMine(p) ? ' mine' : ''}" onclick="openPerson('${day.date}','${jsq(p.owner)}')">
     <div class="av${avCls(p.group)}">${initial(p.actual || p.owner)}<\/div>
     <div class="pn"><div class="n">${name}<\/div>${sub ? `<div class="s">${sub}<\/div>` : ''}<\/div>
     <span class="st ${st[1]}">${st[0]}<\/span><\/button>`;
@@ -1108,7 +1110,7 @@ function viewStats(){
       <div class="seg" data-flip="sseg">${ranges.map(r => `<button class="${S.statRange === r[0] ? 'on' : ''}" onclick="S.statRange='${r[0]}';renderA()">${r[1]}<\/button>`).join('')}<\/div><\/div>
     <div class="tablewrap"><table>
       <thead><tr><th>ชื่อ<\/th><th>เวรตามแพลน<\/th><th>ให้คนอื่นแทน<\/th><th>ไปแทนคนอื่น<\/th><th>มาแล้ว<\/th><th>ขาด<\/th><th>รอวันเวร<\/th><th>ไม่มีข้อมูลสแกน<\/th><\/tr><\/thead>
-      <tbody>${rows.map(r => `<tr onclick="pickPerson('${esc(r.nick)}')" style="${S.person === r.nick ? 'background:var(--goldbg)' : ''}">
+      <tbody>${rows.map(r => `<tr onclick="pickPerson('${jsq(r.nick)}')" style="${S.person === r.nick ? 'background:var(--goldbg)' : ''}">
         <td><b style="font-weight:500">${esc(r.nick)}<\/b><\/td><td>${n(r.plan)}<\/td><td>${n(r.gave)}<\/td><td>${n(r.covered)}<\/td>
         <td style="color:var(--ok)">${n(r.came)}<\/td><td style="color:var(--bad)">${n(r.absent)}<\/td><td>${n(r.upcoming)}<\/td><td>${n(r.nodata)}<\/td><\/tr>`).join('')}<\/tbody>
     <\/table><\/div>
@@ -1400,14 +1402,14 @@ function openPerson(date, owner){
   if (p.scan && p.scan.in) info += `<div style="margin-top:14px"><i class="ti ti-fingerprint" style="color:var(--gold2)"><\/i> สแกนเข้า <b>${esc(p.scan.in)}<\/b>${p.scan.out ? ' · ออก <b>' + esc(p.scan.out) + '<\/b>' : ''} <span class="muted small">(${esc(p.scan.src.join(', '))})<\/span><\/div>`;
   if (isAdmin() && !day.cancelled) info += `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px" class="eyebrow">ผู้ดูแล · บันทึกการมาเอง<\/div>
  <div class="row ctl" style="margin-top:8px"><input class="in" id="mIn" type="time" style="width:auto" value="08:30"><input class="in" id="mOut" type="time" style="width:auto">
-    <button class="btn sm" onclick="markAtt('${date}','${esc(p.actual || p.owner)}')">ทำเครื่องหมายว่ามา<\/button>
-    ${p.scan && p.scan.src.indexOf('บันทึกมือ') >= 0 ? `<button class="btn sm danger" onclick="markAtt('${date}','${esc(p.actual || p.owner)}',true)">ลบที่บันทึกมือ<\/button>` : ''}<\/div>`;
+    <button class="btn sm" onclick="markAtt('${date}','${jsq(p.actual || p.owner)}')">ทำเครื่องหมายว่ามา<\/button>
+    ${p.scan && p.scan.src.indexOf('บันทึกมือ') >= 0 ? `<button class="btn sm danger" onclick="markAtt('${date}','${jsq(p.actual || p.owner)}',true)">ลบที่บันทึกมือ<\/button>` : ''}<\/div>`;
   const btns = [];
-  if (isAdmin() && p.group === 'x') btns.push(`<button class="btn danger" onclick="removeExtra('${date}','${esc(p.owner)}')">ลบออกจากเวรเพิ่ม<\/button>`);
+  if (isAdmin() && p.group === 'x') btns.push(`<button class="btn danger" onclick="removeExtra('${date}','${jsq(p.owner)}')">ลบออกจากเวรเพิ่ม<\/button>`);
   if (!day.cancelled && (!past || isAdmin())){
     if (canCancel) btns.push(`<button class="btn danger" onclick="doCancel('${p.swap.id}')">ยกเลิกการแทน<\/button>`);
     if (p.status === 'open' && p.owner !== me) btns.push(`<button class="btn gold" onclick="openTake('${p.swap.id}')">ฉันไปแทนเอง<\/button>`);
-    btns.push(`<button class="btn ${p.swap ? '' : 'gold'}" onclick="openSwap('${date}','${esc(p.owner)}')">${p.swap ? 'เปลี่ยนคนแทน' : 'มาไม่ได้ / หาคนแทน'}<\/button>`);
+    btns.push(`<button class="btn ${p.swap ? '' : 'gold'}" onclick="openSwap('${date}','${jsq(p.owner)}')">${p.swap ? 'เปลี่ยนคนแทน' : 'มาไม่ได้ / หาคนแทน'}<\/button>`);
   }
   modal(fmtDate(date, true), info + (past && !isAdmin() && !day.cancelled ? '<div class="muted small" style="margin-top:14px">วันนี้ผ่านไปแล้ว แก้ไขได้เฉพาะผู้ดูแล<\/div>' : ''), btns.join(''));
 }
@@ -1447,7 +1449,7 @@ function openSwap(date, owner){
         <div><div style="font-weight:500">${esc(c.nick)}<\/div>${c.recent ? '<div class="warnline">เพิ่งเข้าเวรสัปดาห์ที่แล้ว<\/div>' : ''}<\/div><div class="c">เวรปีนี้<br><b style="color:var(--txt)">${c.load}<\/b> ครั้ง<\/div><\/button>`).join('')}
     <\/div>
     <div class="muted small" style="margin-top:12px">บันทึกโดย ${esc(ME().nick)}<\/div>`,
-    `<button class="btn" onclick="closeModal()">ยกเลิก<\/button><button class="btn gold" id="swSave" onclick="doSwap('${date}','${esc(owner)}')">บันทึก<\/button>`);
+    `<button class="btn" onclick="closeModal()">ยกเลิก<\/button><button class="btn gold" id="swSave" onclick="doSwap('${date}','${jsq(owner)}')">บันทึก<\/button>`);
   watchOpts($('candList'));
 }
 function filterCand(){
