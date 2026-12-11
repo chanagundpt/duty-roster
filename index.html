@@ -377,7 +377,7 @@ nav.tabs.glide button.on,nav.tabs.glide button.on:hover{background:none}
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxOacNTG4tGdFwtELxqvnEA-kjo1rDqyAWKIXm6z89foVDzj3k6Y1ugJE3Ut9rSFdY/exec";
-const PAGE_VERSION = '2026-12-04.1';
+const PAGE_VERSION = '2026-12-11.1';
 
 /* ---------- ตัวเรียกเซิร์ฟเวอร์ ---------- */
 function call(fn, ...args){
@@ -881,7 +881,7 @@ function render(){
 }
 function footer(){
   const d = S.data;
-  const sync = d.lastSync ? new Date(d.lastSync).toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short'}) : '-';
+  const sync = d.lastSync ? new Date(d.lastSync).toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short', timeZone:'Asia/Bangkok'}) : '-';
   return `<div class="foot">ดึงแพลนจากไฟล์ต้นฉบับล่าสุด ${esc(sync)} · หน้าเว็บ ${PAGE_VERSION} · เซิร์ฟเวอร์ ${esc(d.version)}<\/div>`;
 }
 
@@ -1506,7 +1506,7 @@ function doChangePw(){
 /* ตั้งค่าระบบ (ผู้ดูแล) */
 function openSystem(){
   const d = S.data;
-  const sync = d.lastSync ? new Date(d.lastSync).toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short'}) : '-';
+  const sync = d.lastSync ? new Date(d.lastSync).toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short', timeZone:'Asia/Bangkok'}) : '-';
   modal('ตั้งค่าระบบ', `<div class="card" style="background:var(--s2)"><div style="font-weight:500"><i class="ti ti-file-spreadsheet" style="color:var(--gold2)"><\/i> แพลนเวร<\/div>
       <div class="muted small" style="margin-top:4px">ดึงจากไฟล์ต้นฉบับ "แพลนเข้าทำงานในวันเสาร์" (อ่านอย่างเดียว) ทุก 15 นาที และเมื่อเปิดแอป · ล่าสุด ${esc(sync)}<\/div>
       <button class="btn sm" style="margin-top:10px" id="bSync" onclick="admSync()"><i class="ti ti-refresh"><\/i>ดึงแพลนตอนนี้<\/button><\/div>
